@@ -1,0 +1,58 @@
+# Build artifacts
+clyde
+dist/
+*.exe
+
+# Git
+.git/
+.gitignore
+
+# Docker files (avoid recursion)
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Go specific
+*.test
+*.prof
+coverage.out
+
+# Documentation (not needed in test container)
+README.md
+DECISIONS.md
+
+# CI/CD
+.github/
+
+# Backup files
+*.backup.*
+.clyde.backup.*
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Distribution
+*.tar.gz
+*.zip
+
+# Local development
+.env
+.env.local

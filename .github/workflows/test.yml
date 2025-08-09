@@ -1,0 +1,100 @@
+name: Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        go-version: [1.24.5]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ matrix.go-version }}
+
+    - name: Cache Go modules
+      uses: actions/cache@v3
+      with:
+        path: ~/go/pkg/mod
+        key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+        restore-keys: |
+          ${{ runner.os }}-go-
+
+    - name: Download dependencies
+      run: go mod download
+
+    - name: Verify dependencies
+      run: go mod verify
+
+    - name: Build binary
+      run: go build -v -o clyde .
+
+    - name: Run Go tests (if any)
+      run: go test -v ./...
+
+    - name: Make test scripts executable (Unix)
+      if: runner.os != 'Windows'
+      run: |
+        chmod +x test.sh
+        chmod +x quick-test.sh
+
+    - name: Run comprehensive test suite (Unix)
+      if: runner.os != 'Windows'
+      run: ./test.sh
+
+    - name: Run quick test (Unix)
+      if: runner.os != 'Windows'
+      run: ./quick-test.sh
+
+    - name: Test help command (Windows)
+      if: runner.os == 'Windows'
+      run: .\clyde.exe --help
+
+    - name: Test basic functionality (Windows)
+      if: runner.os == 'Windows'
+      run: |
+        .\clyde.exe next "test task"
+        .\clyde.exe show
+        .\clyde.exe clear --force
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: 1.24.5
+
+    - name: Run golangci-lint
+      uses: golangci/golangci-lint-action@v3
+      with:
+        version: latest
+        args: --timeout=5m
+
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Run Gosec Security Scanner
+      uses: securecodewarrior/github-action-gosec@master
+      with:
+        args: './...'
